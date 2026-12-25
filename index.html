@@ -41,7 +41,8 @@ mv.addEventListener('load',()=>{status.textContent=mv.src.includes('exploded')?'
 mv.addEventListener('progress',e=>{const p=Math.round((e.detail?.totalProgress||0)*100);if(p<100)status.textContent='模型读取进度：'+p+'%';});
 mv.addEventListener('error',e=>{status.textContent='模型解析失败。请检查 GLB 文件完整性、HTTP 状态及 MIME 类型。';console.error('model-viewer error',e);});
 mv.addEventListener('ar-status',e=>{status.textContent='AR 状态：'+e.detail.status;});
-document.querySelector('#explode').addEventListener('click',()=>{mv.src=explodedSrc;mv.cameraOrbit='35deg 68deg 6.5m';status.textContent='正在加载建筑结构拆解视图……';});document.querySelector('#restore').addEventListener('click',()=>{mv.src=normalSrc;mv.cameraOrbit='35deg 72deg 4.5m';status.textContent='正在恢复完整建筑模型……';});\ndocument.querySelector('#rotate').addEventListener('click',e=>{mv.autoRotate=!mv.autoRotate;e.currentTarget.textContent=mv.autoRotate?'⟳ 自动旋转：开':'⟳ 自动旋转：关';});
+document.querySelector('#explode').addEventListener('click',()=>{mv.src=explodedSrc;mv.cameraOrbit='35deg 68deg 6.5m';status.textContent='正在加载建筑结构拆解视图……';});document.querySelector('#restore').addEventListener('click',()=>{mv.src=normalSrc;mv.cameraOrbit='35deg 72deg 4.5m';status.textContent='正在恢复完整建筑模型……';});
+document.querySelector('#rotate').addEventListener('click',e=>{mv.autoRotate=!mv.autoRotate;e.currentTarget.textContent=mv.autoRotate?'⟳ 自动旋转：开':'⟳ 自动旋转：关';});
 document.querySelector('#reset').addEventListener('click',()=>{mv.cameraOrbit='35deg 72deg 4.5m';mv.cameraTarget='auto auto auto';mv.fieldOfView='30deg';});
 document.querySelector('#zoomIn').addEventListener('click',()=>{const r=parseFloat(mv.getAttribute('camera-orbit')?.split(' ')[2])||4.5;mv.cameraOrbit='35deg 72deg '+Math.max(1.2,r*.82)+'m';});
 document.querySelector('#zoomOut').addEventListener('click',()=>{const r=parseFloat(mv.getAttribute('camera-orbit')?.split(' ')[2])||4.5;mv.cameraOrbit='35deg 72deg '+Math.min(9,r*1.2)+'m';});
