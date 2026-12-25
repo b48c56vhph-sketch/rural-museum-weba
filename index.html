@@ -20,8 +20,7 @@ model-viewer{display:block;width:100%;height:min(58vh,510px);min-height:330px;ba
 .model-hotspot{border:1px solid #fff;border-radius:999px;background:#e7c77e;color:#20251f;padding:7px 10px;font:600 12px/1.2 system-ui;white-space:nowrap;box-shadow:0 2px 9px #0008;cursor:pointer;transform:translateY(-50%);pointer-events:auto}.model-hotspot:focus-visible{outline:3px solid #fff;outline-offset:3px}.model-hotspot:hover{background:#f4dfa8}.hotspot-note{font-size:12px;color:#aebcaf;line-height:1.65;margin:8px 0 0}
 
 .ar-info-panel{display:none;position:absolute;left:12px;right:12px;bottom:12px;z-index:5;padding:12px;border:1px solid #d5b879;border-radius:14px;background:rgba(16,24,19,.92);color:#f4f1e8;backdrop-filter:blur(10px);pointer-events:auto}.ar-info-heading{font-size:13px;font-weight:750;color:#e7c77e;margin-bottom:6px}.ar-info-text{font-size:12px;line-height:1.55;margin-bottom:8px}.ar-info-actions{display:flex;gap:6px;flex-wrap:wrap}.ar-info-actions button{border:1px solid #8f805c;border-radius:999px;background:#34463a;color:#fff4d9;padding:7px 10px;font-size:12px}.ar-info-actions button:focus{outline:2px solid #e7c77e}
-model-viewer[ar-status="session-started"] .ar-info-panel{display:block}
-model-viewer[ar-status="object-placed"] .ar-info-panel{display:block}
+.viewer.ar-active .ar-info-panel{display:block}
 </style></head>
 <body><main>
 <header><div class="eyebrow">RURAL MUSEUM · WEBAR PROTOTYPE 06</div><h1>中国古建筑 · AR 交互叙事</h1><p class="intro">轻量化古建筑测试模型。可在网页中旋转、缩放，并尝试将建筑放置在真实地面或桌面。</p></header>
@@ -32,6 +31,7 @@ model-viewer[ar-status="object-placed"] .ar-info-panel{display:block}
 <button slot="hotspot-wall" class="model-hotspot" data-part="wall" data-position="0.48m -0.10m -0.10m" data-normal="1m 0m 0m">墙体</button>
 <button slot="hotspot-entry" class="model-hotspot" data-part="entry" data-position="0m -0.43m 0.68m" data-normal="0m 0m 1m">入口</button>
 <button slot="ar-button" class="ar-button">⌖ 在真实空间中放置</button>
+</model-viewer>
 <div id="ar-info-panel" class="ar-info-panel">
   <div class="ar-info-heading">古建筑构件导览</div>
   <div id="arInfoText" class="ar-info-text">选择建筑上的热点，查看构件知识。</div>
@@ -41,8 +41,7 @@ model-viewer[ar-status="object-placed"] .ar-info-panel{display:block}
     <button type="button" data-ar-part="wall">墙体</button>
     <button type="button" data-ar-part="entry">入口</button>
   </div>
-</div>
-</model-viewer><div class="hint">手机端：单指旋转、双指缩放；点击按钮进入系统 AR 放置界面。</div><p class="hotspot-note">三维预览中可直接点击模型上的屋顶、木构架、墙体和入口热点。iPhone 进入系统 Quick Look 后，网页按钮和热点不会随之进入原生 AR 画面；本版先验证网页三维热点交互。</p></section>
+</div><div class="hint">手机端：单指旋转、双指缩放；点击按钮进入系统 AR 放置界面。</div><p class="hotspot-note">三维预览中可直接点击模型上的屋顶、木构架、墙体和入口热点。iPhone 进入系统 Quick Look 后，网页按钮和热点不会随之进入原生 AR 画面；本版先验证网页三维热点交互。</p></section>
 <div class="toolbar"><button id="rotate">⟳ 自动旋转：开</button><button id="explode">拆解建筑结构</button><button id="restore">恢复完整建筑</button><button id="reset">◎ 复位视角</button><button id="zoomIn">＋ 放大</button><button id="zoomOut">－ 缩小</button></div>
 <section class="panel"><h2>建筑构件探索</h2><div id="partText" class="part-description" aria-live="polite">请选择下方建筑构件，查看对应的结构功能与文化说明。</div><div class="parts">
 <button class="active" data-part="roof"><b>01 · 坡屋顶</b>屋面与屋脊形成建筑顶部轮廓。</button>
@@ -111,6 +110,7 @@ model-viewer[ar-status="object-placed"] .ar-info-panel{display:block}
       }
     }, false);
     if (mv) {
+      mv.addEventListener('ar-status', function (event) { var viewer = document.querySelector('.viewer'); if (viewer) viewer.classList.toggle('ar-active', event.detail.status === 'session-started' || event.detail.status === 'object-placed'); });
       mv.addEventListener('load', function () { say('模型加载成功。'); });
       mv.addEventListener('error', function () { say('模型加载失败，请检查模型文件。'); });
     }
