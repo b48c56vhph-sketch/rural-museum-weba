@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#17231d"><title>中国古建筑 WebAR V4</title>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@4.1.0/dist/model-viewer.min.js"></script>
+<style>
+:root{color-scheme:dark;--bg:#101813;--panel:#1a2820;--ink:#f4f1e8;--muted:#b9c4ba;--accent:#d5b879}
+*{box-sizing:border-box}body{margin:0;min-height:100svh;background:radial-gradient(circle at 50% 0%,#34483a 0,#17231d 42%,#101813 100%);color:var(--ink);font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+main{width:min(100%,780px);margin:auto;padding:20px 14px 34px}h1{font-size:clamp(25px,6vw,35px);margin:8px 0}.eyebrow{color:var(--accent);font-size:11px;letter-spacing:.14em}.intro{color:var(--muted);font-size:14px;line-height:1.7}
+.viewer{position:relative;overflow:hidden;border:1px solid #526254;border-radius:20px;background:#1b2a20;box-shadow:0 18px 50px #0006}
+model-viewer{display:block;width:100%;height:min(58vh,510px);min-height:330px;background:radial-gradient(ellipse at center,#435448,#1b2a20 65%,#121a15);--poster-color:transparent}
+.ar-button{position:absolute;right:14px;bottom:14px;border:0;border-radius:999px;padding:13px 17px;background:var(--accent);color:#172018;font-weight:750}
+.hint,.status{padding:11px 14px;color:var(--muted);font-size:12px;line-height:1.65;border-top:1px solid #526254}
+.toolbar,.parts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.toolbar button,.parts button{border:1px solid #506353;border-radius:12px;background:#24342a;color:#f4f1e8;padding:11px 13px;font-size:13px}
+.panel{margin-top:15px;padding:16px;border:1px solid #35483a;border-radius:17px;background:#17231dcc}.panel h2{margin:0 0 8px;font-size:17px}.panel p{margin:0;color:var(--muted);font-size:13px;line-height:1.75}
+.parts button{flex:1 1 calc(50% - 8px);text-align:left}.parts button.active{background:var(--accent);color:#172018}.parts b{display:block;color:var(--accent);margin-bottom:4px}.parts button.active b{color:#172018}
+.foot{padding:16px 3px 0;color:#89988c;font-size:11px;line-height:1.65}@media(max-width:430px){model-viewer{min-height:300px}.toolbar button{flex:1}}
+</style></head>
+<body><main>
+<header><div class="eyebrow">RURAL MUSEUM · WEBAR PROTOTYPE 04</div><h1>中国古建筑 · 微缩 AR 展示</h1><p class="intro">轻量化古建筑测试模型。可在网页中旋转、缩放，并尝试将建筑放置在真实地面或桌面。</p></header>
+<section class="viewer" aria-label="中国古建筑三维模型">
+<model-viewer id="building" src="./assets/ancient-chinese-house.glb" alt="中国传统木构建筑微缩模型" ar ar-modes="quick-look scene-viewer webxr" ar-placement="floor" ar-scale="auto" camera-controls touch-action="pan-y" auto-rotate auto-rotate-delay="1800" rotation-per-second="15deg" shadow-intensity="1" exposure="1" camera-orbit="35deg 72deg 4.5m" min-camera-orbit="auto auto 1.2m" max-camera-orbit="auto auto 9m" loading="eager">
+<button slot="ar-button" class="ar-button">⌖ 在真实空间中放置</button>
+</model-viewer><div class="hint">手机端：单指旋转、双指缩放；点击按钮进入系统 AR 放置界面。</div></section>
+<div class="toolbar"><button id="rotate">⟳ 自动旋转：开</button><button id="reset">◎ 复位视角</button><button id="zoomIn">＋ 放大</button><button id="zoomOut">－ 缩小</button></div>
+<section class="panel"><h2>建筑构件探索</h2><p id="partText">选择构件，了解其基本空间与构造功能。当前模型为技术验证用低多边形示意模型，不代表特定历史建筑。</p><div class="parts">
+<button class="active" data-part="roof"><b>01 · 坡屋顶</b>屋面与屋脊形成建筑顶部轮廓。</button>
+<button data-part="frame"><b>02 · 木构架</b>柱、梁等构件形成承重骨架。</button>
+<button data-part="wall"><b>03 · 围护墙体</b>围合室内空间并形成建筑界面。</button>
+<button data-part="entry"><b>04 · 门与台阶</b>组织内外空间及出入秩序。</button>
+</div></section>
+<section class="panel"><h2>设备与加载诊断</h2><p id="deviceNote">正在检测设备能力……</p><div class="status" id="loadStatus" role="status">正在检测模型资源……</div><p style="margin-top:9px">iPhone 建议优先使用 Safari。请在光线充足、纹理明显的地面或桌面缓慢移动手机，等待平面识别后放置模型。</p></section>
+<footer class="foot">V4 技术验证版 · 模型为程序化生成的低多边形传统建筑示意资产。正式研究使用前，应依据目标村落建筑测绘、历史档案及社区访谈校准。网页必须通过 HTTPS 访问；AR 可用性受设备、浏览器及系统 AR 服务影响。</footer>
+</main>
+<script>
+const mv=document.querySelector('#building'),status=document.querySelector('#loadStatus'),note=document.querySelector('#deviceNote');
+const modelURL=new URL('./assets/ancient-chinese-house.glb',location.href);
+(async()=>{try{const r=await fetch(modelURL,{method:'HEAD',cache:'no-store'});const type=r.headers.get('content-type')||'(未返回)';status.textContent='模型资源检查：HTTP '+r.status+'；Content-Type：'+type+'；URL：'+modelURL.pathname;if(!r.ok)status.textContent+='。请检查文件路径及仓库部署。';}catch(e){status.textContent='模型资源检查失败：'+e.message;}})();
+mv.addEventListener('load',()=>{status.textContent='模型加载成功。可旋转、缩放并尝试启动 AR。';});
+mv.addEventListener('progress',e=>{const p=Math.round((e.detail?.totalProgress||0)*100);if(p<100)status.textContent='模型读取进度：'+p+'%';});
+mv.addEventListener('error',e=>{status.textContent='模型解析失败。请检查 GLB 文件完整性、HTTP 状态及 MIME 类型。';console.error('model-viewer error',e);});
+mv.addEventListener('ar-status',e=>{status.textContent='AR 状态：'+e.detail.status;});
+document.querySelector('#rotate').addEventListener('click',e=>{mv.autoRotate=!mv.autoRotate;e.currentTarget.textContent=mv.autoRotate?'⟳ 自动旋转：开':'⟳ 自动旋转：关';});
+document.querySelector('#reset').addEventListener('click',()=>{mv.cameraOrbit='35deg 72deg 4.5m';mv.cameraTarget='auto auto auto';mv.fieldOfView='30deg';});
+document.querySelector('#zoomIn').addEventListener('click',()=>{const r=parseFloat(mv.getAttribute('camera-orbit')?.split(' ')[2])||4.5;mv.cameraOrbit='35deg 72deg '+Math.max(1.2,r*.82)+'m';});
+document.querySelector('#zoomOut').addEventListener('click',()=>{const r=parseFloat(mv.getAttribute('camera-orbit')?.split(' ')[2])||4.5;mv.cameraOrbit='35deg 72deg '+Math.min(9,r*1.2)+'m';});
+const copy={roof:'坡屋顶：屋面、屋脊与檐口构成建筑顶部形态，承担遮蔽与排水功能。',frame:'木构架：柱等竖向构件与梁等水平构件共同形成承重骨架，影响开间与内部空间组织。',wall:'围护墙体：围合室内空间并形成室内外界面，具体承重方式因建筑类型而异。',entry:'门与台阶：入口连接室内外空间，也通过门槛和台阶组织出入路径。'};
+document.querySelectorAll('[data-part]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-part]').forEach(x=>x.classList.remove('active'));b.classList.add('active');document.querySelector('#partText').textContent=copy[b.dataset.part];}));
+const ua=navigator.userAgent||'',ios=/iPhone|iPad|iPod/i.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),android=/Android/i.test(ua);
+note.textContent=ios?'检测到 Apple 移动设备：使用 Quick Look 进行 AR 空间放置。建议 Safari 测试。':android?'检测到 Android：将尝试 Scene Viewer 或 WebXR。':'桌面端用于模型预览；请用支持 AR 的手机测试空间放置。';
+</script></body></html>
