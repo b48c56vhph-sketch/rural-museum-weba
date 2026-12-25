@@ -25,7 +25,7 @@ model-viewer{display:block;width:100%;height:min(58vh,510px);min-height:330px;ba
 <body><main>
 <header><div class="eyebrow">RURAL MUSEUM · WEBAR PROTOTYPE 06</div><h1>中国古建筑 · AR 交互叙事</h1><p class="intro">轻量化古建筑测试模型。可在网页中旋转、缩放，并尝试将建筑放置在真实地面或桌面。</p></header>
 <section class="viewer" aria-label="中国古建筑三维模型">
-<model-viewer id="building" src="./assets/ancient-chinese-house.glb" alt="中国传统木构建筑微缩模型" ar ar-modes="webxr scene-viewer quick-look" ar-placement="floor" ar-scale="auto" camera-controls touch-action="pan-y" auto-rotate auto-rotate-delay="1800" rotation-per-second="15deg" shadow-intensity="1" exposure="1" camera-orbit="35deg 72deg 4.5m" min-camera-orbit="auto auto 1.2m" max-camera-orbit="auto auto 9m" loading="eager">
+<model-viewer id="building" src="./assets/ancient-chinese-house.glb" alt="中国传统木构建筑微缩模型" ar ar-modes="quick-look" ar-placement="floor" ar-scale="auto" camera-controls touch-action="pan-y" auto-rotate auto-rotate-delay="1800" rotation-per-second="15deg" shadow-intensity="1" exposure="1" camera-orbit="35deg 72deg 4.5m" min-camera-orbit="auto auto 1.2m" max-camera-orbit="auto auto 9m" loading="eager">
 <button slot="hotspot-roof" class="model-hotspot" data-part="roof" data-position="0m 0.53m 0m" data-normal="0m 1m 0m">屋顶</button>
 <button slot="hotspot-frame" class="model-hotspot" data-part="frame" data-position="-0.50m 0.02m 0.40m" data-normal="-1m 0m 0m">木构架</button>
 <button slot="hotspot-wall" class="model-hotspot" data-part="wall" data-position="0.48m -0.10m -0.10m" data-normal="1m 0m 0m">墙体</button>
@@ -41,7 +41,7 @@ model-viewer{display:block;width:100%;height:min(58vh,510px);min-height:330px;ba
     <button type="button" data-ar-part="wall">墙体</button>
     <button type="button" data-ar-part="entry">入口</button>
   </div>
-</div><div class="hint">手机端：单指旋转、双指缩放；点击按钮进入系统 AR 放置界面。</div><p class="hotspot-note">三维预览中可直接点击模型上的屋顶、木构架、墙体和入口热点。iPhone 进入系统 Quick Look 后，网页按钮和热点不会随之进入原生 AR 画面；本版先验证网页三维热点交互。</p></section>
+</div><div class="hint">手机端：单指旋转、双指缩放；点击按钮进入系统 AR 放置界面。</div><p class="hotspot-note">三维预览中可直接点击模型上的屋顶、木构架、墙体和入口热点。<p class="hotspot-note">iPhone 路线：使用 Quick Look。构件说明牌将作为三维物件嵌入 GLB 模型，随建筑一起进入 AR；Quick Look 不支持网页 HTML 面板叠加。</p>iPhone 进入系统 Quick Look 后，网页按钮和热点不会随之进入原生 AR 画面；本版先验证网页三维热点交互。</p></section>
 <div class="toolbar"><button id="rotate">⟳ 自动旋转：开</button><button id="explode">拆解建筑结构</button><button id="restore">恢复完整建筑</button><button id="reset">◎ 复位视角</button><button id="zoomIn">＋ 放大</button><button id="zoomOut">－ 缩小</button></div>
 <section class="panel"><h2>建筑构件探索</h2><div id="partText" class="part-description" aria-live="polite">请选择下方建筑构件，查看对应的结构功能与文化说明。</div><div class="parts">
 <button class="active" data-part="roof"><b>01 · 坡屋顶</b>屋面与屋脊形成建筑顶部轮廓。</button>
