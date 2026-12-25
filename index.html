@@ -14,7 +14,7 @@ model-viewer{display:block;width:100%;height:min(58vh,510px);min-height:330px;ba
 .hint,.status{padding:11px 14px;color:var(--muted);font-size:12px;line-height:1.65;border-top:1px solid #526254}
 .toolbar,.parts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.toolbar button,.parts button{border:1px solid #506353;border-radius:12px;background:#24342a;color:#f4f1e8;padding:11px 13px;font-size:13px}
 .panel{margin-top:15px;padding:16px;border:1px solid #35483a;border-radius:17px;background:#17231dcc}.panel h2{margin:0 0 8px;font-size:17px}.panel p{margin:0;color:var(--muted);font-size:13px;line-height:1.75}
-.parts button{flex:1 1 calc(50% - 8px);text-align:left}.parts button.active{background:var(--accent);color:#172018}.parts b{display:block;color:var(--accent);margin-bottom:4px}.parts button.active b{color:#172018}
+.parts button{flex:1 1 calc(50% - 8px);text-align:left}.parts button.active{background:var(--accent);color:#172018}.part-description{margin:10px 0 12px;padding:14px;border:1px solid #756744;border-radius:12px;background:#26372c;color:#fff4d9;font-size:14px;line-height:1.85;min-height:76px;display:block;visibility:visible;white-space:normal}.parts b{display:block;color:var(--accent);margin-bottom:4px}.parts button.active b{color:#172018}
 .foot{padding:16px 3px 0;color:#89988c;font-size:11px;line-height:1.65}@media(max-width:430px){model-viewer{min-height:300px}.toolbar button{flex:1}}
 </style></head>
 <body><main>
@@ -24,7 +24,7 @@ model-viewer{display:block;width:100%;height:min(58vh,510px);min-height:330px;ba
 <button slot="ar-button" class="ar-button">⌖ 在真实空间中放置</button>
 </model-viewer><div class="hint">手机端：单指旋转、双指缩放；点击按钮进入系统 AR 放置界面。</div></section>
 <div class="toolbar"><button id="rotate">⟳ 自动旋转：开</button><button id="explode">拆解建筑结构</button><button id="restore">恢复完整建筑</button><button id="reset">◎ 复位视角</button><button id="zoomIn">＋ 放大</button><button id="zoomOut">－ 缩小</button></div>
-<section class="panel"><h2>建筑构件探索</h2><p id="partText">选择构件，了解其基本空间与构造功能。当前模型为技术验证用低多边形示意模型，不代表特定历史建筑。</p><div class="parts">
+<section class="panel"><h2>建筑构件探索</h2><div id="partText" class="part-description" aria-live="polite">请选择下方建筑构件，查看对应的结构功能与文化说明。</div><div class="parts">
 <button class="active" data-part="roof"><b>01 · 坡屋顶</b>屋面与屋脊形成建筑顶部轮廓。</button>
 <button data-part="frame"><b>02 · 木构架</b>柱、梁等构件形成承重骨架。</button>
 <button data-part="wall"><b>03 · 围护墙体</b>围合室内空间并形成建筑界面。</button>
@@ -35,64 +35,57 @@ model-viewer{display:block;width:100%;height:min(58vh,510px);min-height:330px;ba
 </main>
 <script>
 (function () {
+  var descriptions = {
+    roof: '坡屋顶：屋面、屋脊与檐口构成建筑顶部形态，承担遮蔽、排水与塑造建筑轮廓的作用。本测试模型以简化坡屋面表达传统屋顶意象。',
+    frame: '木构架：柱等竖向构件与梁等水平构件共同形成建筑骨架，承担主要荷载，并决定建筑开间、进深及内部空间组织。',
+    wall: '围护墙体：围合室内空间、分隔内外环境并形成建筑界面。不同地域、年代与建筑类型的墙体承重方式并不相同。',
+    entry: '门与台阶：入口连接室内外空间，门洞、门槛和台阶共同组织进入路径，也构成由公共空间过渡至室内空间的界面。'
+  };
+  window.showPart = function (key, button) {
+    var panel = document.getElementById('partText');
+    if (!panel) return;
+    panel.textContent = descriptions[key] || '该构件暂时没有介绍内容。';
+    panel.style.display = 'block';
+    panel.style.visibility = 'visible';
+    var buttons = document.querySelectorAll('[data-part]');
+    for (var i = 0; i < buttons.length; i++) buttons[i].classList.remove('active');
+    if (button) button.classList.add('active');
+  };
   function init() {
     var mv = document.getElementById('building');
     var status = document.getElementById('loadStatus');
-    var partText = document.getElementById('partText');
-    var normalSrc = './assets/ancient-chinese-house.glb';
-    var explodedSrc = './assets/ancient-chinese-house-exploded.glb';
-    var copy = {
-      roof: '坡屋顶：屋面、屋脊与檐口构成建筑顶部形态，承担遮蔽与排水功能。',
-      frame: '木构架：柱等竖向构件与梁等水平构件共同形成承重骨架，影响开间与内部空间组织。',
-      wall: '围护墙体：围合室内空间并形成室内外界面，具体承重方式因建筑类型而异。',
-      entry: '门与台阶：入口连接室内外空间，也通过门槛和台阶组织出入路径。'
-    };
-    function say(message) { if (status) status.textContent = message; }
-    function setModel(src, orbit, message) {
-      if (!mv) { say('错误：未找到三维模型组件。'); return; }
-      mv.setAttribute('src', src);
-      mv.setAttribute('camera-orbit', orbit);
-      say(message);
-    }
+    function say(t) { if (status) status.textContent = t; }
     document.addEventListener('click', function (event) {
-      var button = event.target;
-      while (button && button.tagName !== 'BUTTON') button = button.parentNode;
-      if (!button) return;
-      var id = button.id;
-      if (id === 'explode') {
-        setModel(explodedSrc, '35deg 68deg 6.5m', '正在加载建筑结构拆解视图……');
-      } else if (id === 'restore') {
-        setModel(normalSrc, '35deg 72deg 4.5m', '正在恢复完整建筑模型……');
-      } else if (id === 'rotate') {
-        if (mv) {
-          var on = mv.hasAttribute('auto-rotate');
-          if (on) mv.removeAttribute('auto-rotate'); else mv.setAttribute('auto-rotate', '');
-          button.textContent = on ? '⟳ 自动旋转：关' : '⟳ 自动旋转：开';
-          say(on ? '已关闭自动旋转。' : '已开启自动旋转。');
-        }
-      } else if (id === 'reset') {
-        if (mv) {
-          mv.setAttribute('camera-orbit', '35deg 72deg 4.5m');
-          mv.setAttribute('camera-target', 'auto auto auto');
-          mv.setAttribute('field-of-view', '30deg');
-          say('视角已复位。');
-        }
-      } else if (id === 'zoomIn' || id === 'zoomOut') {
-        if (mv) {
-          var orbit = mv.getAttribute('camera-orbit') || '35deg 72deg 4.5m';
-          var pieces = orbit.split(' ');
-          var radius = parseFloat(pieces[2]) || 4.5;
-          radius = id === 'zoomIn' ? Math.max(1.2, radius * 0.82) : Math.min(9, radius * 1.2);
-          mv.setAttribute('camera-orbit', '35deg 72deg ' + radius + 'm');
-          say(id === 'zoomIn' ? '已放大模型。' : '已缩小模型。');
-        }
-      } else if (button.getAttribute('data-part')) {
-        var part = button.getAttribute('data-part');
-        var all = document.querySelectorAll('[data-part]');
-        for (var i = 0; i < all.length; i++) all[i].classList.remove('active');
-        button.classList.add('active');
-        if (partText) partText.textContent = copy[part] || '暂无构件说明。';
-        say('已切换构件介绍：' + button.textContent.replace(/\\s+/g, ' ').trim());
+      var el = event.target;
+      while (el && el !== document && el.tagName !== 'BUTTON') el = el.parentNode;
+      if (!el || el === document) return;
+      var key = el.getAttribute('data-part');
+      if (key) { window.showPart(key, el); return; }
+      if (!mv) return;
+      if (el.id === 'explode') {
+        mv.setAttribute('src', './assets/ancient-chinese-house-exploded.glb');
+        mv.setAttribute('camera-orbit', '35deg 68deg 6.5m');
+        say('正在加载建筑结构拆解视图……');
+      } else if (el.id === 'restore') {
+        mv.setAttribute('src', './assets/ancient-chinese-house.glb');
+        mv.setAttribute('camera-orbit', '35deg 72deg 4.5m');
+        say('正在恢复完整建筑模型……');
+      } else if (el.id === 'rotate') {
+        var on = mv.hasAttribute('auto-rotate');
+        if (on) mv.removeAttribute('auto-rotate'); else mv.setAttribute('auto-rotate', '');
+        el.textContent = on ? '⟳ 自动旋转：关' : '⟳ 自动旋转：开';
+        say(on ? '已关闭自动旋转。' : '已开启自动旋转。');
+      } else if (el.id === 'reset') {
+        mv.setAttribute('camera-orbit', '35deg 72deg 4.5m');
+        mv.setAttribute('camera-target', 'auto auto auto');
+        mv.setAttribute('field-of-view', '30deg');
+        say('视角已复位。');
+      } else if (el.id === 'zoomIn' || el.id === 'zoomOut') {
+        var bits = (mv.getAttribute('camera-orbit') || '35deg 72deg 4.5m').split(' ');
+        var radius = parseFloat(bits[2]) || 4.5;
+        radius = el.id === 'zoomIn' ? Math.max(1.2, radius * .82) : Math.min(9, radius * 1.2);
+        mv.setAttribute('camera-orbit', '35deg 72deg ' + radius + 'm');
+        say('视角已调整。');
       }
     }, false);
     if (mv) {
@@ -100,9 +93,9 @@ model-viewer{display:block;width:100%;height:min(58vh,510px);min-height:330px;ba
       mv.addEventListener('error', function () { say('模型加载失败，请检查模型文件。'); });
     }
     var note = document.getElementById('deviceNote');
-    var ua = navigator.userAgent || '';
-    if (note) note.textContent = /iPhone|iPad|iPod/.test(ua) ? '检测到 Apple 移动设备：使用 Quick Look 进行 AR 空间放置。' : /Android/.test(ua) ? '检测到 Android：将尝试 Scene Viewer 或 WebXR。' : '桌面端用于模型预览；请用支持 AR 的手机测试空间放置。';
-    say('交互脚本已启动。请选择构件或使用上方控制按钮。');
+    if (note) note.textContent = /iPhone|iPad|iPod/.test(navigator.userAgent) ? '检测到 Apple 移动设备：使用 Quick Look 进行 AR 空间放置。' : '请使用支持 AR 的手机测试空间放置。';
+    window.showPart('roof', document.querySelector('[data-part="roof"]'));
+    say('交互脚本已启动。请选择建筑构件。');
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
