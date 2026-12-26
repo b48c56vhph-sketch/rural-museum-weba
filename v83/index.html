@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>乡村博物馆 · 古建筑 AR 标牌测试 V8.3</title>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@4.1.0/dist/model-viewer.min.js"></script>
+<style>
+:root{color-scheme:light;font-family:system-ui,-apple-system,"PingFang SC","Microsoft Yahei",sans-serif;background:#f3efe5;color:#342e23}
+*{box-sizing:border-box}body{margin:0}main{max-width:850px;margin:auto;padding:20px 16px 28px}header{display:flex;justify-content:space-between;align-items:center;gap:10px}.eyebrow{font-size:12px;letter-spacing:.1em;color:#856c48;font-weight:600}.version{font:600 12px system-ui;border:1px solid #baa982;padding:5px 9px;border-radius:5px}h1{font-size:clamp(22px,5.4vw,32px);line-height:1.3;margin:10px 0 5px}p{font-size:14px;line-height:1.65;margin:7px 0;color:#5d5445}.viewer{position:relative;margin-top:18px;background:#e6e1d5;border:1px solid #c9c0ad;border-radius:12px;overflow:hidden}model-viewer{display:block;width:100%;height:clamp(355px,57vh,520px);background:#e6e1d5}#ar-button{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);border:0;border-radius:8px;background:#695338;padding:13px 20px;color:white;font-size:16px;font-weight:600;white-space:nowrap;box-shadow:0 2px 8px #0003}#status{margin:0;padding:10px 14px;border-top:1px solid #c9c0ad;font-size:13px;color:#575043;background:#fbf7ee}.note{background:#fbf7ee;border:1px solid #ddd2bd;padding:14px;border-radius:9px;margin-top:14px}h2{font-size:16px;margin:0 0 7px}ol{margin:0;padding-left:21px;font-size:14px;line-height:1.65}li+li{margin-top:4px}.small{font-size:12px;color:#746b58}.controls{display:flex;gap:8px;margin-top:10px}.controls button{font-size:14px;padding:9px 13px;border:1px solid #ad9d7f;background:#fffaf0;border-radius:7px;color:#413629}.controls button:disabled{opacity:.5}
+</style>
+</head>
+<body>
+<main>
+<header><div class="eyebrow">乡村博物馆 · 空间叙事实验</div><span class="version">V8.3 / iPhone</span></header>
+<h1>古建筑 AR 学术导览</h1>
+<p>验证内嵌标牌在真实空间中与古建筑共同显示。本测试页与原版独立。</p>
+<section class="viewer" aria-label="古建筑三维展示">
+<model-viewer id="building"
+ src="./ancient-chinese-house-iphone-labels.glb"
+ alt="含屋顶、木构架、围护墙体与建筑入口四块中文导览牌的古建筑"
+ ar ar-modes="quick-look" ar-placement="floor" ar-scale="auto"
+ camera-controls touch-action="pan-y"
+ camera-orbit="0deg 82deg auto" field-of-view="32deg"
+ shadow-intensity="0.65" exposure="1" loading="eager">
+<button slot="ar-button" id="ar-button" type="button">在真实空间中放置</button>
+</model-viewer>
+<p id="status" role="status" aria-live="polite">正在加载带标牌的建筑模型…</p>
+</section>
+<div class="controls"><button type="button" id="front" disabled>正面视角</button><button type="button" id="oblique" disabled>斜侧视角</button></div>
+<section class="note">
+<h2>真机验收（iPhone Safari）</h2>
+<ol><li>网页内确认四块米白色中文标牌可见。</li><li>点击「在真实空间中放置」，移动手机识别地面或桌面。</li><li>确认屋顶、木构架、围护墙体及建筑入口四块标牌在 AR 中可见，并随建筑移动和缩放。</li></ol>
+<p class="small">此版本的标牌为三维模型内的纹理平面，不是网页悬浮层，也不是 Quick Look 中可点击的知识弹窗。iPhone AR 时由 model-viewer 自动生成 USDZ。</p>
+</section>
+</main>
+<script>
+const viewer = document.getElementById('building');
+const status = document.getElementById('status');
+const front = document.getElementById('front');
+const oblique = document.getElementById('oblique');
+function loaded() {
+  status.textContent = '带标牌模型已加载。iPhone 请使用 Safari 点击 AR 放置按钮。';
+  front.disabled = false; oblique.disabled = false;
+}
+viewer.addEventListener('load', loaded);
+viewer.addEventListener('error', () => { status.textContent = '建筑模型加载失败，请刷新网页并检查网络。'; });
+customElements.whenDefined('model-viewer').then(() => { if (viewer.loaded) loaded(); });
+setTimeout(() => { if (!customElements.get('model-viewer')) status.textContent = '3D 组件尚未加载，请检查网络后刷新。'; }, 15000);
+function view(angle) { viewer.cameraOrbit = angle; viewer.fieldOfView = '32deg'; viewer.jumpCameraToGoal(); }
+front.addEventListener('click', () => view('0deg 82deg auto'));
+oblique.addEventListener('click', () => view('35deg 72deg auto'));
+</script>
+</body>
+</html>
