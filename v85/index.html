@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="zh-CN">
+<!-- This product includes the XR Engine software developed by Niantic Spatial, Inc.
+     Copyright © 2026 Niantic Spatial, Inc. All rights reserved.
+     License: https://github.com/8thwall/engine/blob/main/LICENSE -->
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>乡村博物馆 · 遗址空间定位 V8.5</title>
+<style>
+:root{font-family:system-ui,-apple-system,"PingFang SC","Microsoft Yahei",sans-serif;color:#372c1c;background:#171410}
+*{box-sizing:border-box}body{margin:0;overflow:hidden}
+#camera{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#intro{position:fixed;inset:0;z-index:20;overflow:auto;display:grid;place-items:center;padding:20px;background:linear-gradient(145deg,#eee5d0,#c8b895)}
+.card{width:min(460px,100%);padding:23px;background:#fffaf0;border:1px solid #b9a585;border-radius:16px;box-shadow:0 10px 32px #30291535}
+.kicker{font-size:12px;color:#8b6841;font-weight:650;letter-spacing:.06em}h1{font-size:26px;line-height:1.3;margin:10px 0}
+p,ol{font-size:14px;line-height:1.65;color:#60513f}ol{padding-left:20px}li+li{margin-top:5px}
+button,a.linkbtn{font:600 15px system-ui;background:#6e5230;color:#fff;border:0;padding:12px 15px;border-radius:8px;cursor:pointer;text-decoration:none;text-align:center}
+button:disabled{opacity:.52}#start,a.linkbtn{display:block;width:100%;margin-top:12px}a.linkbtn{color:#604926;background:#e8ddc4}#setup{font-size:13px;margin:10px 0 0}
+#hud{position:fixed;z-index:5;inset:0;pointer-events:none}
+#top{position:absolute;top:max(12px,env(safe-area-inset-top));left:12px;right:12px;display:flex;gap:8px;align-items:center}
+#status{flex:1;font-size:14px;line-height:1.5;padding:10px 12px;background:#fff8eadf;border:1px solid #cbb796;border-radius:8px;min-height:44px}
+#close{pointer-events:auto;padding:10px;font-size:13px;white-space:nowrap}
+#reticle{position:absolute;left:50%;top:50%;width:42px;height:42px;transform:translate(-50%,-50%);border-radius:50%;border:2px dashed #f0d2a5;box-shadow:0 0 3px #0006}
+#reticle.ready{border:2px solid #b4ffbb;box-shadow:0 0 10px #53aa69}#reticle::after{content:"";position:absolute;top:50%;left:50%;width:5px;height:5px;transform:translate(-50%,-50%);border-radius:50%;background:currentColor;color:#fff}
+#bottom{position:absolute;left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom));background:#fff9ebeb;border:1px solid #bca77e;border-radius:13px;pointer-events:auto;padding:11px;box-shadow:0 2px 15px #0004}
+#lock{width:100%}.row{display:flex;gap:7px;margin-top:8px;align-items:center}.row>button{flex:1;font-size:13px;padding:10px 6px}.row label{font-size:13px;flex:1}
+select{font:14px system-ui;color:#3b2e19;border:1px solid #c5b294;border-radius:6px;padding:7px;background:#fffcf4}
+#anchorInfo{font:12px system-ui;color:#675840;line-height:1.5;margin:6px 0 0;word-break:break-all}
+#labels{position:fixed;inset:0;pointer-events:none;z-index:4;overflow:hidden}
+#lines{position:absolute;width:100%;height:100%;inset:0}#lines line{stroke:#e8d4a4;stroke-width:2;stroke-linecap:round;filter:drop-shadow(0 1px 2px #000a)}#lines circle{fill:#fff6d2;stroke:#755734;stroke-width:1.4}
+.tag{position:absolute;width:clamp(110px,30vw,160px);transform:translate(-50%,-50%);background:#fff9ecf7;border:1px solid #b49c6b;border-left:4px solid #a3824b;color:#33291b;border-radius:8px;padding:8px 8px;text-align:left;pointer-events:auto;font-size:13px;box-shadow:0 2px 6px #0006}.tag small{display:block;font-size:10.5px;color:#6b5941;font-weight:normal;margin-top:3px}
+#detail{position:fixed;z-index:10;left:12px;right:12px;bottom:max(145px,calc(env(safe-area-inset-bottom) + 130px));background:#fff9ee;padding:12px;border:1px solid #b49364;border-radius:10px;box-shadow:0 2px 12px #0003}#detail h2{margin:0;font-size:16px}#detail p{margin:4px 0;font-size:13px}#dismiss{float:right;background:transparent;color:#503b20;padding:0 8px}
+[hidden]{display:none!important}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.183.2/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.183.2/examples/jsm/"}}</script>
+<script src="https://cdn.jsdelivr.net/npm/@8thwall/engine-binary@1.0.0/dist/xr.js" async crossorigin="anonymous" data-preload-chunks="slam"></script>
+</head>
+<body>
+<canvas id="camera"></canvas>
+<div id="labels" hidden><svg id="lines" aria-hidden="true"></svg></div>
+<div id="hud" hidden>
+<div id="top"><div id="status" role="status" aria-live="polite">初始化摄像头…</div><button id="close" type="button">退出</button></div><div id="reticle" aria-hidden="true"></div>
+<section id="bottom"><button id="lock" disabled type="button">等待空间定位</button>
+<div class="row"><label for="size">建筑目标宽度（估计米）</label><select id="size"><option value=".6">0.6 m</option><option value="1">1 m</option><option value="3">3 m</option><option value="6">6 m</option></select></div>
+<div class="row" id="adjust" hidden><button id="rotateLeft" type="button">左转 15°</button><button id="rotateRight" type="button">右转 15°</button><button id="toggleLabels" type="button">显示标牌</button><button id="reset" type="button">重新放置</button></div>
+<p id="anchorInfo">未锁定 | 无标记地面 SLAM</p></section></div>
+<aside id="detail" hidden><button id="dismiss" type="button" aria-label="关闭">×</button><h2 id="detailTitle"></h2><p id="detailBody"></p></aside>
+<main id="intro"><section class="card">
+<div class="kicker">乡村博物馆 · 遗址空间定位 / V8.5</div><h1>真实空间中的古建筑</h1>
+<p>沿用 V8.3 的无图像摆放体验，测试浏览器内的六自由度世界追踪（SLAM），为遗址复原与结构交互建立空间坐标。</p>
+<ol><li>在有纹理和光线充足的真实地面附近启动 AR，允许摄像头和运动权限。</li><li>缓慢移动手机扫描地面，待准星变绿，对准你要放置建筑的位置，点击「锁定建筑位置」。</li><li>围绕建筑走动或移开手机后再转回来；模型应保留在原地点。可选显示中文介绍标牌。</li></ol>
+<button id="start" type="button" disabled>正在载入空间追踪引擎…</button>
+<div id="setup" role="status" aria-live="polite">无需图片、二维码识别卡或 Mac。</div>
+<a class="linkbtn" href="../v83/?fallback=85">回到 V8.3 Quick Look 备用体验</a>
+<p style="font-size:12px;margin:12px 0 0">本版本验证单次会话的地面定位与估计尺度；遗址的跨次访稳定对齐仍需后续场景标定或空间地图。</p>
+</section></main>
+<script type="module" src="./app.js"></script>
+</body></html>
