@@ -1,0 +1,37 @@
+{
+  "project_name": "待填",
+  "source_model": "待上传.glb",
+  "unit": "m",
+  "up_axis": "Y",
+  "front_axis": "+Z",
+  "site_anchor": {
+    "description": "待提供地面基准点",
+    "model_coordinates_m": null,
+    "reference_length_m": null,
+    "orientation_reference": null
+  },
+  "components": [
+    {
+      "object_name": "示例：Platform",
+      "role": "台基",
+      "fixed": true
+    },
+    {
+      "object_name": "示例：Column_01",
+      "role": "柱",
+      "fixed": false
+    },
+    {
+      "object_name": "示例：Roof",
+      "role": "屋顶",
+      "fixed": false
+    }
+  ],
+  "animation": {
+    "duration_s": null,
+    "disassembly_order": [],
+    "assembly_order": [],
+    "notes": "根据正式模型实际构件确定，不预设历史结构。"
+  },
+  "status": "example_only"
+}
