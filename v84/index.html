@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>乡村博物馆 · 古建筑视角自适应 AR V8.4</title>
+<style>
+:root{font-family:system-ui,-apple-system,"PingFang SC","Microsoft Yahei",sans-serif;color:#3c3225;background:#14120e}
+*{box-sizing:border-box}body{margin:0;overflow:hidden}
+#ar{position:fixed;inset:0;overflow:hidden;isolation:isolate;background:#201b14}
+#ar video,#ar canvas{position:absolute;pointer-events:none}#ar canvas{z-index:1!important}
+#intro{position:fixed;inset:0;z-index:30;background:linear-gradient(130deg,#f8f3e7,#d1c4ac);display:grid;place-items:center;overflow:auto;padding:24px}
+.card{width:min(450px,100%);background:#fffbf2;border:1px solid #cbbb9b;padding:25px;border-radius:16px;box-shadow:0 12px 32px #30291625}
+.eyebrow{font-size:12px;font-weight:700;letter-spacing:.06em;color:#8c6b41}h1{font-size:26px;line-height:1.28;margin:9px 0 12px}
+p,li{font-size:14px;line-height:1.6}ol{padding-left:21px}li+li{margin-top:6px}
+button,a.btn{font:600 16px system-ui;color:#fff;background:#6d5030;border:0;border-radius:8px;padding:12px 15px;display:block;text-align:center;text-decoration:none;width:100%;margin-top:10px;cursor:pointer}
+button:disabled{opacity:.55}.secondary{background:#c9b99b!important;color:#392a19!important}
+#setupStatus{font-size:13px;color:#795638;min-height:22px;margin-top:10px}
+#toolbar{position:fixed;z-index:20;left:12px;right:12px;top:max(12px,env(safe-area-inset-top));display:flex;gap:8px;align-items:center;pointer-events:none}
+#status{flex:1;background:#f9f4e7ed;color:#49391f;border-radius:8px;padding:11px 12px;min-height:44px;font-size:13px;line-height:1.4;box-shadow:0 1px 10px #0003}
+#stop{width:auto;white-space:nowrap;font-size:13px;margin:0;padding:10px 13px;pointer-events:auto}
+#labels{position:fixed;inset:0;z-index:10;pointer-events:none;overflow:hidden}
+#leaders{position:absolute;inset:0;width:100%;height:100%;overflow:hidden}
+#leaders line{stroke:#dfd4ac;stroke-width:2;stroke-linecap:round;filter:drop-shadow(0px 1px 2px #0009)}#leaders circle{fill:#fff5d2;stroke:#765936;stroke-width:1.4}
+.tag{position:absolute;width:clamp(110px,31vw,170px);margin:0;padding:8px 9px;border:1px solid #ac9568;border-left:4px solid #a88d54;background:#fff9eaf5;color:#352b1d;text-align:left;border-radius:6px;box-shadow:0 3px 10px #0004;transform:translate(-50%,-50%);pointer-events:auto;line-height:1.25}
+.tag strong{display:block;font-size:14px;font-weight:650;white-space:nowrap}.tag span{display:block;font-size:11px;font-weight:400;line-height:1.35;margin-top:3px;color:#655845}
+#detail{position:fixed;left:12px;right:12px;bottom:max(14px,env(safe-area-inset-bottom));z-index:20;border-radius:12px;background:#fffbedf5;padding:14px 14px 12px;border:1px solid #b59c70;box-shadow:0 2px 16px #0004}#detail h2{font-size:16px;margin:0 36px 3px 0}#detail p{margin:0;font-size:13px}#closeDetail{position:absolute;right:9px;top:4px;width:auto;margin:0;background:none;color:#624d2d;font-size:20px;padding:6px 9px}
+[hidden]{display:none!important}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/","mindar-image-three":"https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-three.prod.js"}}</script>
+</head>
+<body>
+<div id="ar"></div>
+<div id="labels" hidden><svg id="leaders" aria-hidden="true"></svg></div>
+<div id="toolbar" hidden><div id="status" role="status" aria-live="polite">初始化摄像头…</div><button id="stop" type="button">退出 AR</button></div>
+<aside id="detail" hidden><button id="closeDetail" type="button" aria-label="关闭">×</button><h2 id="detailTitle"></h2><p id="detailText"></p></aside>
+<main id="intro"><section class="card">
+<div class="eyebrow">乡村博物馆 · 空间叙事实验 / V8.4</div>
+<h1>古建筑视角自适应 AR</h1>
+<p>真正显示在实时摄像头画面中的四块导览标牌，保持正面文字，随建筑的空间位置移动。</p>
+<ol><li>用电脑打开下方的「识别图」并保持屏幕显示。</li><li>用 iPhone Safari 打开本页，点击启动 AR 并允许相机。</li><li>镜头对准识别图；识别成功后，从左、右不同角度观察。图像最好始终在镜头内。</li></ol>
+<a class="btn secondary" href="./target.html" target="_blank" rel="noopener">打开识别图（电脑使用）</a>
+<button id="start" type="button" disabled>正准备 AR 组件…</button>
+<div id="setupStatus" role="status" aria-live="polite">正在载入引擎组件。需 HTTPS 与摄像头权限。</div>
+<p style="font-size:12px;color:#74634d;margin:10px 0 0">本页采用图像锚定，不跳转 Quick Look；不是无标记自由平面放置。V8.3 原模式保持不变。</p>
+</section></main>
+<script>
+window.v84moduleReady=false;
+window.addEventListener('error',e=>{if(!window.v84moduleReady) document.querySelector('#setupStatus').textContent='组件加载失败，请检查网络后刷新。';});
+setTimeout(()=>{if(!window.v84moduleReady) document.querySelector('#setupStatus').textContent='AR 组件未完成加载，请检查网络后刷新。';},20000);
+</script>
+<script type="module" src="./app.js"></script>
+</body>
+</html>
